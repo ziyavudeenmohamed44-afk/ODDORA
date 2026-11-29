@@ -4,6 +4,7 @@ import {
   ArrowRight, ArrowLeft, Maximize2, Radio, Lock, Unlock,
   Download, Image as ImageIcon, Bookmark, Trash2, Camera, Eye, MessageCircle, Flame
 } from "lucide-react";
+import { Analytics } from "@vercel/analytics/react";
 import { database, signInPlayer } from "./firebase";
 import { get, limitToLast, onValue, push, query, ref, remove, runTransaction, set } from "firebase/database";
 
@@ -5351,6 +5352,7 @@ export default function App() {
   return (
     <SafeBoundary>
       <MainApp />
+      <Analytics />
     </SafeBoundary>
   );
 }
