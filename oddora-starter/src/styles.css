@@ -3601,3 +3601,57 @@ textarea::placeholder {
 .pop-empty-state p {
   margin: 0;
 }
+/* ============================================================================
+   V22.7 ADDITIONS: FOOTER & CONTACT SOCIAL PILLS (INSTA · YOUTUBE · EMAIL)
+============================================================================ */
+.pop-footer-socials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.pop-social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.pop-social-pill:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.pop-social-pill.insta {
+  background: #FFE4F1;
+}
+
+.pop-social-pill.yt {
+  background: #FFE4E6;
+}
+
+.pop-social-pill.mail {
+  background: var(--cream);
+}
+
+.pop-contact-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  background: var(--cream);
+  border: 2px dashed rgba(20, 20, 26, 0.25);
+  border-radius: 14px;
+}

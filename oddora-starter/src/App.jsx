@@ -2296,7 +2296,33 @@ function InfoLegalModal({ activeTab, defaultName = "", onSwitchTab, onClose }) {
               <div className="pop-legal-section">
                 <h3>Contact &amp; Feedback 💬</h3>
                 <p>Bug? Idea? Weird link? Tell us 👇</p>
-
+<div className="pop-contact-socials">
+                  <a
+                    href="mailto:oddora.support@gmail.com"
+                    className="pop-social-pill mail"
+                    onClick={() => fx("tap", 10)}
+                  >
+                    <span>✉️ oddora.support@gmail.com</span>
+                  </a>
+                  <a
+                    href="https://www.instagram.com/oddora.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pop-social-pill insta"
+                    onClick={() => fx("tap", 10)}
+                  >
+                    <span>📸 @oddora.app</span>
+                  </a>
+                  <a
+                    href="https://www.youtube.com/@oddora_app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pop-social-pill yt"
+                    onClick={() => fx("tap", 10)}
+                  >
+                    <span>▶️ @oddora_app</span>
+                  </a>
+                </div>
                 {fbSent ? (
                   <div className="pop-fb-done">
                     <strong>🎉 Thanks for the feedback!</strong>
@@ -3460,6 +3486,38 @@ function MainApp() {
           <strong>⚡ ODDORA · DO OD</strong>
           <span>Made for DMs, dares &amp; secrets.</span>
         </div>
+
+        <div className="pop-footer-socials">
+          <a
+            href="https://www.instagram.com/oddora.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pop-social-pill insta"
+            onClick={() => fx("tap", 10)}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+            <span>@oddora.app</span>
+          </a>
+
+          <a
+            href="https://www.youtube.com/@oddora_app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pop-social-pill yt"
+            onClick={() => fx("tap", 10)}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" />
+              <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="currentColor" />
+            </svg>
+            <span>@oddora_app</span>
+          </a>
+        </div>
+
         <div className="pop-footer-links">
           <button type="button" className="pop-footer-link" onClick={() => { fx("tap", 10); setLegalModalTab("about"); }}>
             About
