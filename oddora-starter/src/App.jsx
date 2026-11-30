@@ -3701,25 +3701,22 @@ function MainApp() {
 ============================================================================ */
 function HeroLiveCard({ logoSpin, onSpinLogo }) {
   const [dodges, setDodges] = useState(0);
-  const [limit] = useState(() => 3);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [accepted, setAccepted] = useState(false);
+
+  const demoLabels = ["Nope!", "Miss!", "Too slow 😜", "Nice try 😂", "Tap Yes 👀"];
 
   function dodgeNo() {
     if (accepted) return;
     fx("dodge", 14);
     const next = dodges + 1;
     setDodges(next);
-    if (next >= limit) {
-      setOffset({ x: 0, y: 0 });
-      setAccepted(true);
-      fx("win", [20, 35, 20]);
-      return;
-    }
-    // Strictly tiny safe hops inside bottom zone — NEVER overlaps title or Yes button!
+    // Endless safe hops inside bottom zone — NEVER overlaps title or Yes button!
     const hops = [
-      { x: 6, y: 12 },
-      { x: -4, y: 14 }
+      { x: 8, y: 12 },
+      { x: -6, y: 14 },
+      { x: 10, y: 4 },
+      { x: -4, y: 16 }
     ];
     setOffset(hops[(next - 1) % hops.length]);
   }
@@ -3753,11 +3750,11 @@ function HeroLiveCard({ logoSpin, onSpinLogo }) {
               style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
               onClick={dodgeNo}
             >
-              {dodges > 0 ? ["Nope!", "Miss!"][Math.min(dodges - 1, 1)] : "No"}
+              {dodges > 0 ? demoLabels[(dodges - 1) % demoLabels.length] : "No"}
             </button>
           </div>
           <small className="pop-hint">
-            {dodges > 0 ? "Try catching it 😂" : "Bet you can't tap No 👀"}
+            {dodges > 0 ? `Dodged ${dodges}x — still trying? 😂` : "Bet you can't tap No 👀"}
           </small>
         </>
       )}
