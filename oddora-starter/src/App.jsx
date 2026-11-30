@@ -206,12 +206,7 @@ function fx(soundKind = "tap", hapticPattern = 14) {
 }
 
 function requestAppFullscreen() {
-  try {
-    const el = document.documentElement;
-    if (!document.fullscreenElement && el.requestFullscreen) {
-      el.requestFullscreen().catch(() => {});
-    }
-  } catch {}
+  // V23: Clean mobile viewport without jarring Chrome fullscreen banner
 }
 
 function focusScrollCenter(e) {
@@ -638,10 +633,61 @@ function UniversalShareBar({ url, shareText, title = "ODDORA Link" }) {
 /* ============================================================================
    3. SPARKS, PUZZLES & HELPERS
 ============================================================================ */
+const TRAP_STYLES = [
+  { id: "runaway", label: "🏃 Runaway", desc: "NO jumps across screen" },
+  { id: "shrink", label: "🔍 Shrink & Grow", desc: "NO shrinks, YES gets huge" },
+  { id: "swap", label: "🔀 Swap Trick", desc: "YES & NO switch spots" },
+  { id: "broken", label: "💥 Broken NO", desc: "NO cracks & falls off" }
+];
+
+function getTrapStyleMeta(id) {
+  return TRAP_STYLES.find(s => s.id === id) || TRAP_STYLES[0];
+}
+
+function PanicReceiptCard({ who = "Friend", dodges = 0, panicSec = 0, trapStyle = "runaway" }) {
+  const styleMeta = getTrapStyleMeta(trapStyle);
+  const secVal = Number(panicSec || 0);
+  const secLabel = secVal > 0 ? `${secVal.toFixed(1)}s` : "Instant";
+  const logText = dodges === 0
+    ? `⚡ ${who} didn't even touch NO — instant YES!`
+    : trapStyle === "broken"
+      ? `💥 ${who} smashed NO ${dodges}x until it snapped (${secLabel})`
+      : trapStyle === "swap"
+        ? `🔀 ${who} got tricked ${dodges}x by the button swap (${secLabel})`
+        : trapStyle === "shrink"
+          ? `🔍 ${who} shrank NO ${dodges}x until YES took over (${secLabel})`
+          : `🏃 ${who} chased NO ${dodges}x before giving up (${secLabel})`;
+
+  return (
+    <div className="pop-panic-receipt">
+      <div className="pop-panic-head">
+        <span>🧾 PANIC RECEIPT</span>
+        <span>{styleMeta.label.toUpperCase()}</span>
+      </div>
+      <div className="pop-panic-stats">
+        <div className="pop-panic-stat">
+          <strong>{dodges}x</strong>
+          <small>NO TAPS</small>
+        </div>
+        <div className="pop-panic-stat">
+          <strong>{secLabel}</strong>
+          <small>TIME</small>
+        </div>
+        <div className="pop-panic-stat">
+          <strong>{dodges === 0 ? "0%" : "100%"}</strong>
+          <small>PANIC</small>
+        </div>
+      </div>
+      <div className="pop-panic-log">{logText}</div>
+    </div>
+  );
+}
+
 const TRAP_SPARKS = [
   { id: "treat", tag: "🍕 Treat Trap", cardColor: "lime", title: "You owe me food today 🍕", yesLabel: "Fine, I'll pay 💸", noLabel: "No", yesMessage: "Screenshot locked! See you at the food spot 🍕🔥" },
   { id: "crush", tag: "💘 Coffee Date", cardColor: "pink", title: "Coffee & late drive tonight? ☕", yesLabel: "Lock it in 💘", noLabel: "No", yesMessage: "It's a date! Send your location ✨🚗" },
   { id: "fight", tag: "🥊 Dare", cardColor: "gold", title: "Loser buys biryani tonight 🔥", yesLabel: "Deal! 🍗", noLabel: "No", yesMessage: "Challenge locked! No backing out now 🔥" },
+  { id: "revenge", tag: "😈 Revenge", cardColor: "pink", title: "Payback time! Treat me today 😈", yesLabel: "Okay fine 😭", noLabel: "Never", yesMessage: "Revenge complete! No backing out now 😈⚡" },
   { id: "ldr", tag: "🌍 Miss Me?", cardColor: "cyan", title: "Admit you miss me right now 👀", yesLabel: "100% Yes 🥺", noLabel: "No", yesMessage: "Caught in 4K! FaceTime tonight 🌍💞" }
 ];
 
@@ -653,8 +699,8 @@ const ODD_PUZZLES = [
   { normal: "👻", odd: "👽", hint: "Find the alien hiding here!" }
 ];
 
-const TALKING_NO_EN = ["Catch me 👀", "Too slow 😜", "Almost! 🏃‍♂️", "Okay fine..."];
-const TALKING_NO_TA = ["Vandhu thodu 👀", "Mudinja va 🔥", "Ayyo miss! 😂", "Seri okay..."];
+const TALKING_NO_EN = ["Catch me 👀", "Too slow 😜", "Almost! 🏃‍♂️", "Nice try 😂", "Still trying? 💀", "Never gonna happen 😈", "Just tap YES 😭", "Nope! ⚡"];
+const TALKING_NO_TA = ["Vandhu thodu 👀", "Mudinja va 🔥", "Ayyo miss! 😂", "Innum vidalaya? 💀", "Kidaikkadhu da 😈", "Kai valikkala? 😭", "YES press pannu ⚡", "Thappichiten 😜"];
 const SENDER_QUICK_REPLIES_TRAP = ["Caught in 4K 📸", "Treat locked 🍕", "Haha gotcha 😂", "No take-backs! ⚡"];
 const SENDER_QUICK_REPLIES_VAULT = ["Check the clue 💡", "Haha gotcha 😂", "Secret safe? 🤫", "Tell me your reaction 👀"];
 
@@ -962,13 +1008,11 @@ async function createPoster916({
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, 1080, 1920);
 
-  // Subtle gritty comic halftone grid across full canvas
-  ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
-  for (let x = 22; x < 1080; x += 28) {
-    for (let y = 22; y < 1920; y += 28) {
-      ctx.beginPath();
-      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
-      ctx.fill();
+  // Subtle gritty comic halftone grid across full canvas (V23 fast-render)
+  ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+  for (let x = 24; x < 1080; x += 44) {
+    for (let y = 24; y < 1920; y += 44) {
+      ctx.fillRect(x, y, 4, 4);
     }
   }
 
@@ -1978,13 +2022,13 @@ function WatchLiveScreen({ item, fromInbox = false, onGoHome, onBack }) {
 
   useEffect(() => {
     if (!item?.code) return undefined;
-    let alive = true;
-    get(ref(database, `creations/${item.code}`))
-      .then(snap => {
-        if (alive && snap.exists()) setCreation(snap.val());
-      })
-      .catch(() => {});
-    return () => { alive = false; };
+    return onValue(
+      ref(database, `creations/${item.code}`),
+      snap => {
+        if (snap.exists()) setCreation(snap.val());
+      },
+      () => {}
+    );
   }, [item?.code]);
 
   const isVault = Boolean(
@@ -2025,7 +2069,14 @@ function WatchLiveScreen({ item, fromInbox = false, onGoHome, onBack }) {
             {isVault ? "🔐 SENT VAULT" : "⚡ SENT TRAP"} · TO {String(item.to || "FRIEND").toUpperCase()}
           </span>
           <h2>{item.title}</h2>
-
+          {!isVault && creation?.resolution?.outcome === "yes" && (
+            <PanicReceiptCard
+              who={item.to || creation?.recipientName || "Friend"}
+              dodges={Number(creation.resolution.dodges || 0)}
+              panicSec={Number(creation.resolution.panicSec || 0)}
+              trapStyle={creation.resolution.trapStyle || creation?.payload?.trapStyle || "runaway"}
+            />
+          )}
           {/* Show the Vault / Trap Photo & Secret Content right inside Watch Live! */}
           {(photoSrc || (isVault && noteText)) && (
             <div className="pop-sent-media-box">
@@ -2475,8 +2526,8 @@ function OnboardingProfileModal({
       <div className="pop-modal-box">
         {(isEdit || stage === "explainer") && (
           <button type="button" className="pop-modal-close" onClick={onClose} aria-label="Close">
-            <X size={18}/>
-          </button>
+          <X size={18}/>
+        </button>
         )}
 
         {stage === "profile" ? (
@@ -2629,20 +2680,11 @@ function MainApp() {
     return null;
   });
 
-  const [onboardState, setOnboardState] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    const hasLink = (params.get("odc") || "").replace(/[^A-Z0-9]/gi, "").length === 6;
-    let hasProf = false;
-    try {
-      const p = JSON.parse(safeGetStorage("oddora_profile", "null"));
-      hasProf = Boolean(p && p.name);
-    } catch {}
-    return {
-      open: !hasLink && !hasProf,
-      mode: "onboard", // "onboard" | "edit" | "explainer"
-      friendNamedContext: null, // { friendName, suggestedName, replyTo }
-      pendingWizardMode: ""
-    };
+  const [onboardState, setOnboardState] = useState({
+    open: false,
+    mode: "onboard",
+    friendNamedContext: null,
+    pendingWizardMode: ""
   });
 
   function saveUserProfile(nextProfile) {
@@ -2798,7 +2840,7 @@ function MainApp() {
     if (!myLinks.length) return undefined;
     const unsubs = [];
 
-    myLinks.forEach(linkItem => {
+    myLinks.slice(0, 8).forEach(linkItem => {
       const code = linkItem.code;
       const isReceiverThread = linkItem.role === "receiver";
       const isV = Boolean(linkItem.isVault || String(linkItem.title || "").toLowerCase().includes("vault"));
@@ -3025,28 +3067,7 @@ function MainApp() {
           if (cardObj) safeSetStorage("oddora_pending_card", JSON.stringify(cardObj));
           else safeRemoveStorage("oddora_pending_card");
         }}
-        onGoHome={(meta) => {
-          goHome();
-          if (!userProfile?.name && meta?.recipientName && meta.recipientName !== "Your friend" && meta.recipientName !== "You") {
-            setOnboardState({
-              open: true,
-              mode: "onboard",
-              friendNamedContext: {
-                friendName: meta.creatorName || "Your friend",
-                suggestedName: meta.recipientName,
-                replyTo: ""
-              },
-              pendingWizardMode: ""
-            });
-          } else if (!userProfile?.name) {
-            setOnboardState({
-              open: true,
-              mode: "onboard",
-              friendNamedContext: null,
-              pendingWizardMode: ""
-            });
-          }
-        }}
+        onGoHome={goHome}
         onExit={(creatorName, recipientName, returnMode = "") => {
           const shouldReopenInbox = openedFromInbox && !creatorName && !returnMode;
           if (odcCode) markThreadRead(odcCode, Date.now());
@@ -3067,6 +3088,17 @@ function MainApp() {
 
           if (!userProfile?.name) {
             const validSuggested = recipientName && recipientName !== "Your friend" && recipientName !== "You" ? recipientName : "";
+            if (returnMode && validSuggested) {
+              const autoProf = { name: validSuggested.slice(0, 24), avatarId: "shades" };
+              setUserProfile(autoProf);
+              safeSetStorage("oddora_profile", JSON.stringify(autoProf));
+              setActiveStudioMode(returnMode);
+              return;
+            }
+            if (!returnMode && !creatorName) {
+              setTab("home");
+              return;
+            }
             setOnboardState({
               open: true,
               mode: "onboard",
@@ -3079,7 +3111,6 @@ function MainApp() {
           }
 
           if (returnMode) {
-            requestAppFullscreen();
             setActiveStudioMode(returnMode);
           } else if (creatorName) {
             setPickerModalOpen(true);
@@ -3570,14 +3601,7 @@ function MainApp() {
             <span>Shelf</span>
           </button>
 
-          <button
-            type="button"
-            className={tab === "wall" ? "pop-bbar-btn active" : "pop-bbar-btn"}
-            onClick={() => { fx("tap", 10); setTab("wall"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-          >
-            <Flame size={19} strokeWidth={2.5} />
-            <span>Flex</span>
-          </button>
+          
         </div>
       </nav>
 
@@ -3774,6 +3798,7 @@ function FullScreenCreatorWizard({ initialMode = "trap", profile, onEditProfile,
   const [yesMsgInput, setYesMsgInput] = useState("");
   const [trapBgImage, setTrapBgImage] = useState("");
   const [trapCrop, setTrapCrop] = useState({ posX: 50, posY: 20, zoom: 1, fit: "cover" });
+  const [trapStyle, setTrapStyle] = useState("runaway");
   const [previewTab, setPreviewTab] = useState("ask"); // "ask" | "reveal"
 
   // OD - Vault fields
@@ -3893,7 +3918,8 @@ function FullScreenCreatorWizard({ initialMode = "trap", profile, onEditProfile,
             bgPosY: trapCrop.posY,
             bgZoom: trapCrop.zoom,
             bgFit: trapCrop.fit,
-            maxDodges: 3 + Math.floor(Math.random() * 2)
+            trapStyle,
+            maxDodges: trapStyle === "broken" ? 3 : 999
           }
         };
       } else {
@@ -4030,7 +4056,25 @@ function FullScreenCreatorWizard({ initialMode = "trap", profile, onEditProfile,
                     maxLength={120}
                   />
                 </label>
-
+                <div className="pop-style-section">
+                  <span className="pop-mini-tag">😈 CHOOSE TRAP STYLE</span>
+                  <div className="pop-style-grid">
+                    {TRAP_STYLES.map(st => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        className={`pop-style-card ${trapStyle === st.id ? "active" : ""}`}
+                        onClick={() => { fx("tap", 10); setTrapStyle(st.id); }}
+                      >
+                        <div className="pop-style-top">
+                          <span>{st.label}</span>
+                          {trapStyle === st.id && <span>✓</span>}
+                        </div>
+                        <span className="pop-style-desc">{st.desc}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <div className="pop-upload-row">
                   <div className="pop-grid-2">
                     <label className="pop-btn white sm full" style={{ cursor: "pointer" }}>
@@ -4360,6 +4404,9 @@ function FullScreenODRecipient({ code, fromInbox = false, onRegisterReceived, on
   const [confirmSure, setConfirmSure] = useState(false);
   const [noPos, setNoPos] = useState(null);
   const [outcome, setOutcome] = useState(savedRx.outcome || "");
+  const [isSwapped, setIsSwapped] = useState(false);
+  const [breakingDrop, setBreakingDrop] = useState(false);
+  const [panicSec, setPanicSec] = useState(Number(savedRx.panicSec || 0));
   const trapCardRef = useRef(null);
   const sealOpenedAtRef = useRef(0);
 
@@ -4391,9 +4438,10 @@ function FullScreenODRecipient({ code, fromInbox = false, onRegisterReceived, on
       dodges,
       outcome,
       vaultStage,
-      crackTaps
+      crackTaps,
+      panicSec
     }));
-  }, [code, sealed, dodges, outcome, vaultStage, crackTaps]);
+  }, [code, sealed, dodges, outcome, vaultStage, crackTaps, panicSec]);
   const [pinEntry, setPinEntry] = useState("");
   const [pinError, setPinError] = useState("");
   const [pinAskText, setPinAskText] = useState("");
@@ -4477,6 +4525,7 @@ function FullScreenODRecipient({ code, fromInbox = false, onRegisterReceived, on
           setSealed(false);
           setOutcome("yes");
           setDodges(Number(val.resolution?.dodges ?? savedRx.dodges ?? 0));
+          setPanicSec(Number(val.resolution?.panicSec ?? savedRx.panicSec ?? 0));
           if (!justUnlockedInSessionRef.current) {
             setBurstKey(0);
             setAlreadyDecidedCloud(true);
@@ -4647,9 +4696,9 @@ function FullScreenODRecipient({ code, fromInbox = false, onRegisterReceived, on
     );
   }
 
-  /* ---- TRAP HANDLERS (Strict Safe-Zone Jump — Zero Overlap & Never Disappears!) ---- */
-  const maxDodges = Math.min(4, data?.payload?.maxDodges || 4);
-  const converted = dodges >= maxDodges;
+  /* ---- TRAP HANDLERS (V24: Endless NO Mode + 4 Chaos Traps + Exact Panic Timer!) ---- */
+  const trapStyle = data?.payload?.trapStyle || "runaway";
+  const converted = trapStyle === "broken" && dodges >= 3 && !breakingDrop;
   const trapTitleText = String(data?.payload?.title || "");
   const trapNoText = String(data?.payload?.noLabel || "").trim();
   const titleIsTa = isTamilOrTanglish(trapTitleText);
@@ -4664,23 +4713,45 @@ function FullScreenODRecipient({ code, fromInbox = false, onRegisterReceived, on
 
   function handleFullScreenDodge(e) {
     if (e) e.preventDefault();
+    if (breakingDrop) return;
     setConfirmSure(false);
-    if (converted) {
-      confirmTrapYes(true);
-      return;
-    }
+    if (converted) return;
+
     const next = dodges + 1;
     setDodges(next);
-    pushLiveEvent(`😂 ${who} is chasing NO... (Dodge #${next}!)`);
+    const shouldLog = next <= 10 || next % 5 === 0;
 
-    // On final dodge, NO button vanishes in a Bubble Burst — leaving only ONE big YES button!
-    if (next >= maxDodges) {
-      triggerBurst();
-      setNoPos(null);
+    if (trapStyle === "broken") {
+      fx("dodge", [20, 30]);
+      if (next >= 3) {
+        setBreakingDrop(true);
+        pushLiveEvent(`💥 ${who} smashed NO until it snapped & fell off!`);
+        setTimeout(() => {
+          setBreakingDrop(false);
+          triggerBurst();
+        }, 540);
+      } else {
+        pushLiveEvent(`💥 ${who} cracked the NO button! (Hit #${next})`);
+      }
       return;
     }
 
+    if (trapStyle === "swap") {
+      fx("dodge", 16);
+      setIsSwapped(s => !s);
+      if (shouldLog) pushLiveEvent(`🔀 ${who} tried NO — buttons swapped places! (#${next})`);
+      return;
+    }
+
+    if (trapStyle === "shrink") {
+      fx("dodge", 16);
+      if (shouldLog) pushLiveEvent(`🔍 ${who} tried NO — it shrank while YES grew! (#${next})`);
+      return;
+    }
+
+    if (shouldLog) pushLiveEvent(`😂 ${who} is chasing NO... (Dodge #${next}!)`);
     fx("dodge", 16);
+
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const btnW = 160;
@@ -4689,8 +4760,6 @@ function FullScreenODRecipient({ code, fromInbox = false, onRegisterReceived, on
     const maxL = Math.max(padX, vw - btnW - padX);
     const left = Math.round(padX + Math.random() * (maxL - padX));
 
-    // Measure actual center card bounds so NO button NEVER overlaps headline or YES button,
-    // and ALWAYS stays strictly inside the visible screen (zero scrolling needed!)
     const rect = trapCardRef.current?.getBoundingClientRect();
     const topBandMin = 78;
     const topBandMax = rect ? Math.min(165, Math.max(topBandMin, rect.top - btnH - 20)) : 140;
@@ -4735,15 +4804,21 @@ function FullScreenODRecipient({ code, fromInbox = false, onRegisterReceived, on
     onPendingUpdate?.(null);
     const isInstant = dodges === 0 && !forcedByDodge;
     const finalDodges = dodges;
+    const elapsedSec = sealOpenedAtRef.current
+      ? Math.max(0.4, Math.min(99.9, Number(((Date.now() - sealOpenedAtRef.current) / 1000).toFixed(1))))
+      : 0;
+    setPanicSec(elapsedSec);
     const alreadyResolved = Boolean(data?.resolution?.outcome === "yes");
     pushLiveEvent(
       isInstant
         ? `⚡ ${who} didn't even hesitate — INSTANT YES!`
-        : `🎉 ${who} gave in after ${finalDodges} dodges & said YES!`
+        : `🎉 ${who} gave in after ${finalDodges}x in ${elapsedSec}s & said YES!`
     );
     const resolutionPayload = {
       outcome: "yes",
       dodges: finalDodges,
+      panicSec: elapsedSec,
+      trapStyle,
       instant: isInstant,
       byDevice: deviceIdRef.current,
       byUid: myUid || "",
@@ -4979,10 +5054,14 @@ function FullScreenODRecipient({ code, fromInbox = false, onRegisterReceived, on
     setSavingCard(false);
   }
 
-  const noButtonText = converted
-    ? data.payload.yesLabel
+  const noButtonText = trapStyle === "broken" && dodges > 0
+    ? (dodges === 1
+        ? (isTrapTa ? "Crack aagudhu 😳" : "Cracked?! 😳")
+        : dodges === 2
+          ? (isTrapTa ? "Udaiya pogudhu 💥" : "Breaking!! 💥")
+          : (isTrapTa ? "Udainjiduchu 💀" : "BROKE! 💀"))
     : dodges > 0
-      ? talkingList[Math.min(dodges - 1, talkingList.length - 1)]
+      ? talkingList[(dodges - 1) % talkingList.length]
       : data.payload.noLabel;
 
   const puzzleObj = ODD_PUZZLES[(data.payload?.puzzleIdx || 0) % ODD_PUZZLES.length];
@@ -5076,6 +5155,12 @@ function FullScreenODRecipient({ code, fromInbox = false, onRegisterReceived, on
                 </small>
               )}
               <div className="pop-sender-hero-msg">“{data.payload.yesMessage}”</div>
+              <PanicReceiptCard
+                who={who}
+                dodges={dodges}
+                panicSec={panicSec}
+                trapStyle={trapStyle}
+              />
 
               <div className="pop-live-chat-wrap">
                 <ChatHistoryBox messages={chatHistory} viewerSide="receiver" />
@@ -5142,27 +5227,34 @@ function FullScreenODRecipient({ code, fromInbox = false, onRegisterReceived, on
                       : (isTrapTa ? `👀 DARE: Mudinja “${data.payload.noLabel}” press pannu paakalam!` : `👀 DARE: Bet you can't press “${data.payload.noLabel}”!`)}
               </div>
 
-              <div className="pop-fs-actions">
+              <div className={`pop-fs-actions ${trapStyle === "swap" && isSwapped ? "swapped" : ""}`}>
                 <button
                   type="button"
-                  className={`pop-btn lime lg ${converted ? "pop-pulse-btn" : ""}`}
-                  style={!converted ? { transform: `scale(${1 + Math.min(dodges, 4) * 0.04})` } : undefined}
+                  className={`pop-btn lime lg pop-trap-morph-btn ${converted ? "pop-pulse-btn" : ""} ${trapStyle === "swap" && dodges > 0 ? "pop-swap-pop" : ""}`}
+                  style={
+                    !converted
+                      ? { transform: `scale(${1 + Math.min(dodges, 4) * (trapStyle === "shrink" ? 0.12 : 0.04)})` }
+                      : undefined
+                  }
                   onClick={handleYesTap}
                 >
                   {confirmSure ? (isTrapTa ? "Aama, 100% confirm! ⚡" : "100% locked in! ⚡") : data.payload.yesLabel}
                 </button>
-                {converted ? (
+                {!converted && !(trapStyle === "runaway" && noPos) && (
                   <button
                     type="button"
-                    className="pop-btn lime lg pop-pulse-btn"
-                    onClick={() => confirmTrapYes(true)}
-                  >
-                    {data.payload.yesLabel}
-                  </button>
-                ) : !noPos && (
-                  <button
-                    type="button"
-                    className={`pop-btn pink lg ${dodges === 0 ? "pop-no-tease" : ""}`}
+                    className={`pop-btn pink lg pop-trap-morph-btn ${dodges === 0 ? "pop-no-tease" : ""} ${
+                      trapStyle === "broken"
+                        ? (breakingDrop ? "pop-btn-broken-drop" : dodges === 2 ? "pop-btn-crack-2" : dodges === 1 ? "pop-btn-crack-1" : "")
+                        : trapStyle === "swap" && dodges > 0
+                          ? "pop-swap-pop"
+                          : ""
+                    }`}
+                    style={
+                      trapStyle === "shrink" && dodges > 0
+                        ? { transform: `scale(${Math.max(0.45, 1 - dodges * 0.14)})`, opacity: Math.max(0.55, 1 - dodges * 0.1) }
+                        : undefined
+                    }
                     onClick={handleFullScreenDodge}
                   >
                     {noButtonText}
